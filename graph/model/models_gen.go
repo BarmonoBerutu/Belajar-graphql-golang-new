@@ -31,14 +31,15 @@ type NewUser struct {
 }
 
 type Produk struct {
-	ID        int        `json:"id"`
-	UserID    int        `json:"user_id"`
-	Nama      string     `json:"nama"`
-	Deskripsi string     `json:"deskripsi"`
-	Harga     int        `json:"harga"`
-	CreatedAt time.Time  `json:"created_at"`
-	UpdatedAt *time.Time `json:"updated_at,omitempty"`
-	DeletedAt *time.Time `json:"deleted_at,omitempty"`
+	ID        int         `json:"id"`
+	UserID    int         `json:"user_id"`
+	Nama      string      `json:"nama"`
+	Deskripsi string      `json:"deskripsi"`
+	Harga     int         `json:"harga"`
+	CreatedAt time.Time   `json:"created_at"`
+	UpdatedAt *time.Time  `json:"updated_at,omitempty"`
+	DeletedAt *time.Time  `json:"deleted_at,omitempty"`
+	User      *UserPublic `json:"user"`
 }
 
 type ProdukMutation struct {
@@ -65,4 +66,9 @@ type UpdateProduk struct {
 type UserMutation struct {
 	Register string         `json:"register"`
 	Login    *LoginResponse `json:"login"`
+}
+
+type UserPublic struct {
+	ID   int    `json:"id"`
+	Nama string `json:"nama"`
 }

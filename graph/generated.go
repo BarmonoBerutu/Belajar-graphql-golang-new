@@ -31,6 +31,7 @@ type Config = graphql.Config[ResolverRoot, DirectiveRoot, ComplexityRoot]
 
 type ResolverRoot interface {
 	Mutation() MutationResolver
+	Produk() ProdukResolver
 	ProdukMutation() ProdukMutationResolver
 	ProdukQuery() ProdukQueryResolver
 	Query() QueryResolver
@@ -59,6 +60,7 @@ type ComplexityRoot struct {
 		ID        func(childComplexity int) int
 		Nama      func(childComplexity int) int
 		UpdatedAt func(childComplexity int) int
+		User      func(childComplexity int) int
 		UserID    func(childComplexity int) int
 	}
 
@@ -90,6 +92,11 @@ type ComplexityRoot struct {
 		Login    func(childComplexity int, input model.LoginUser) int
 		Register func(childComplexity int, input model.NewUser) int
 	}
+
+	UserPublic struct {
+		ID   func(childComplexity int) int
+		Nama func(childComplexity int) int
+	}
 }
 
 // endregion ***************************** api!.gotpl *****************************
@@ -99,6 +106,9 @@ type ComplexityRoot struct {
 type MutationResolver interface {
 	Produk(ctx context.Context) (*model.ProdukMutation, error)
 	User(ctx context.Context) (*model.UserMutation, error)
+}
+type ProdukResolver interface {
+	User(ctx context.Context, obj *model.Produk) (*model.UserPublic, error)
 }
 type ProdukMutationResolver interface {
 	Create(ctx context.Context, obj *model.ProdukMutation, input model.NewProduk) (*model.Produk, error)
@@ -197,6 +207,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Produk.UpdatedAt(childComplexity), true
+	case "Produk.user":
+		if e.ComplexityRoot.Produk.User == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Produk.User(childComplexity), true
 	case "Produk.user_id":
 		if e.ComplexityRoot.Produk.UserID == nil {
 			break
@@ -322,6 +338,19 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.UserMutation.Register(childComplexity, args["input"].(model.NewUser)), true
+
+	case "UserPublic.id":
+		if e.ComplexityRoot.UserPublic.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.UserPublic.ID(childComplexity), true
+	case "UserPublic.nama":
+		if e.ComplexityRoot.UserPublic.Nama == nil {
+			break
+		}
+
+		return e.ComplexityRoot.UserPublic.Nama(childComplexity), true
 
 	}
 	return 0, false
@@ -460,6 +489,8 @@ func (ec *executionContext) childFields_Produk(ctx context.Context, field graphq
 		return ec.fieldContext_Produk_updated_at(ctx, field)
 	case "deleted_at":
 		return ec.fieldContext_Produk_deleted_at(ctx, field)
+	case "user":
+		return ec.fieldContext_Produk_user(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type Produk", field.Name)
 }
@@ -494,6 +525,16 @@ func (ec *executionContext) childFields_UserMutation(ctx context.Context, field 
 		return ec.fieldContext_UserMutation_login(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type UserMutation", field.Name)
+}
+
+func (ec *executionContext) childFields_UserPublic(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_UserPublic_id(ctx, field)
+	case "nama":
+		return ec.fieldContext_UserPublic_nama(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type UserPublic", field.Name)
 }
 
 func (ec *executionContext) childFields___Directive(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -1053,6 +1094,38 @@ func (ec *executionContext) _Produk_deleted_at(ctx context.Context, field graphq
 }
 func (ec *executionContext) fieldContext_Produk_deleted_at(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("Produk", field, false, false, "Time")
+}
+
+func (ec *executionContext) _Produk_user(ctx context.Context, field graphql.CollectedField, obj *model.Produk) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Produk_user(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Produk().User(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.UserPublic) graphql.Marshaler {
+			return ec.marshalNUserPublic2ᚖmyappᚋgraphᚋmodelᚐUserPublic(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Produk_user(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Produk",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_UserPublic(ctx, field)
+		},
+	}
+	return fc, nil
 }
 
 func (ec *executionContext) _ProdukMutation_create(ctx context.Context, field graphql.CollectedField, obj *model.ProdukMutation) (ret graphql.Marshaler) {
@@ -1634,6 +1707,52 @@ func (ec *executionContext) fieldContext_UserMutation_login(ctx context.Context,
 		return fc, err
 	}
 	return fc, nil
+}
+
+func (ec *executionContext) _UserPublic_id(ctx context.Context, field graphql.CollectedField, obj *model.UserPublic) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UserPublic_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_UserPublic_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("UserPublic", field, false, false, "Int")
+}
+
+func (ec *executionContext) _UserPublic_nama(ctx context.Context, field graphql.CollectedField, obj *model.UserPublic) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_UserPublic_nama(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Nama, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_UserPublic_nama(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("UserPublic", field, false, false, "String")
 }
 
 func (ec *executionContext) ___Directive_name(ctx context.Context, field graphql.CollectedField, obj *introspection.Directive) (ret graphql.Marshaler) {
@@ -3038,43 +3157,49 @@ func (ec *executionContext) _Produk(ctx context.Context, sel ast.SelectionSet, o
 		case "id":
 			out.Values[i] = ec._Produk_id(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "user_id":
 			out.Values[i] = ec._Produk_user_id(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "nama":
 			out.Values[i] = ec._Produk_nama(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "deskripsi":
 			out.Values[i] = ec._Produk_deskripsi(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "harga":
 			out.Values[i] = ec._Produk_harga(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "created_at":
 			out.Values[i] = ec._Produk_created_at(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "updated_at":
 			out.Values[i] = ec._Produk_updated_at(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "deleted_at":
 			out.Values[i] = ec._Produk_deleted_at(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
+				atomic.AddUint32(&out.Invalids, 1)
 			}
+		case "user":
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Produk_user(ctx, field, obj)
+				})
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -3315,6 +3440,44 @@ func (ec *executionContext) _UserMutation(ctx context.Context, sel ast.Selection
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._UserMutation_login(ctx, field, obj)
 				})
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var userPublicImplementors = []string{"UserPublic"}
+
+func (ec *executionContext) _UserPublic(ctx context.Context, sel ast.SelectionSet, obj *model.UserPublic) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, userPublicImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("UserPublic")
+		case "id":
+			out.Values[i] = ec._UserPublic_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "nama":
+			out.Values[i] = ec._UserPublic_nama(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -3808,6 +3971,14 @@ func (ec *executionContext) marshalNUserMutation2ᚖmyappᚋgraphᚋmodelᚐUser
 		return graphql.Null
 	}
 	return ec._UserMutation(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNUserPublic2ᚖmyappᚋgraphᚋmodelᚐUserPublic(ctx context.Context, sel ast.SelectionSet, v *model.UserPublic) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "UserPublic!")
+		return graphql.Null
+	}
+	return ec._UserPublic(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalN__Directive2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐDirective(ctx context.Context, sel ast.SelectionSet, v introspection.Directive) graphql.Marshaler {

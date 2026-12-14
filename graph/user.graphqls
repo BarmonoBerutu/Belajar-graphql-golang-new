@@ -7,6 +7,11 @@ type User {
   deleted_at: Time
 }
 
+type UserPublic {
+  id:Int!
+  nama:String!
+}
+  
 input NewUser {
   nama: String!
   email: String!

@@ -7,12 +7,18 @@ package graph
 
 import (
 	"context"
+	"myapp/dataloader"
 	"myapp/graph/model"
 	"myapp/service"
 	"myapp/tools"
 
 	"gorm.io/gorm"
 )
+
+// User is the resolver for the user field.
+func (r *produkResolver) User(ctx context.Context, obj *model.Produk) (*model.UserPublic, error) {
+	return dataloader.For(ctx).UserPublicByID.Load(obj.UserID)
+}
 
 // Create is the resolver for the create field.
 func (r *produkMutationResolver) Create(ctx context.Context, obj *model.ProdukMutation, input model.NewProduk) (*model.Produk, error) {
@@ -93,6 +99,9 @@ func (r *produkQueryResolver) Produks(ctx context.Context, obj *model.ProdukQuer
 	return resp, nil
 }
 
+// Produk returns ProdukResolver implementation.
+func (r *Resolver) Produk() ProdukResolver { return &produkResolver{r} }
+
 // ProdukMutation returns ProdukMutationResolver implementation.
 func (r *Resolver) ProdukMutation() ProdukMutationResolver { return &produkMutationResolver{r} }
 
@@ -100,6 +109,7 @@ func (r *Resolver) ProdukMutation() ProdukMutationResolver { return &produkMutat
 func (r *Resolver) ProdukQuery() ProdukQueryResolver { return &produkQueryResolver{r} }
 
 type (
+	produkResolver         struct{ *Resolver }
 	produkMutationResolver struct{ *Resolver }
 	produkQueryResolver    struct{ *Resolver }
 )

@@ -135,3 +135,32 @@ func (s *Service) UserGetByEmail(ctx context.Context, email string) (*model.User
 
 	return &user, nil
 }
+
+func (s *Service) UserGetByIDsMapped(ctx context.Context, ids []int) (map[int]*model.User, error) {
+	var (
+		mapUser = make(map[int]*model.User)
+	)
+
+	users, err := s.UserGetByIDs(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, val := range users {
+		mapUser[val.ID] = val
+	}
+
+	return mapUser, nil
+}
+
+func (s *Service) UserGetByIDs(ctx context.Context, ids []int) ([]*model.User, error) {
+	var (
+		users []*model.User
+	)
+
+	if err := s.DB.Model(&users).Scopes(tools.IsDeletedAtNull).Where("id IN (?)", ids).Find(&users).Error; err != nil {
+		return nil, err
+	}
+
+	return users, nil
+}

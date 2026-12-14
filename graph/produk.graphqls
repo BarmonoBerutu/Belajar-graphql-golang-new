@@ -7,6 +7,7 @@ type Produk {
   created_at: Time!
   updated_at: Time
   deleted_at: Time
+  user: UserPublic! @goField(forceResolver: true)
 }
 
 input NewProduk {
