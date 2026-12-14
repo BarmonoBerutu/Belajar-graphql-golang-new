@@ -1,0 +1,28 @@
+type User {
+  id: Int!
+  nama: String!
+  email: String!
+  created_at: Time!
+  updated_at: Time
+  deleted_at: Time
+}
+
+input NewUser {
+  nama: String!
+  email: String!
+  password: String!
+}
+
+input LoginUser {
+  email: String!
+  password: String!
+}
+
+type LoginResponse {
+  token: String!
+}
+
+type UserMutation {
+  register(input: NewUser!): String! @goField(forceResolver: true)
+  login(input: LoginUser!): LoginResponse! @goField(forceResolver: true)
+}

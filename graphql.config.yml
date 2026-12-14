@@ -1,0 +1,7 @@
+schema:
+  - "graph/*.graphql"
+  - "graph/*.graphqls"
+
+documents:
+  - "**/*.graphql"
+  - "**/*.graphqls"

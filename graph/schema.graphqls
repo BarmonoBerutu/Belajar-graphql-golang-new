@@ -1,0 +1,10 @@
+scalar Time
+
+type Query {
+  produk: ProdukQuery! @goField(forceResolver: true)
+}
+
+type Mutation {
+  produk: ProdukMutation! @goField(forceResolver: true)
+  user: UserMutation! @goField(forceResolver: true)
+}

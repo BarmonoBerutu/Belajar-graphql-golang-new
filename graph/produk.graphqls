@@ -1,0 +1,34 @@
+type Produk {
+  id: Int!
+  user_id:Int!
+  nama: String!
+  deskripsi: String!
+  harga: Int!
+  created_at: Time!
+  updated_at: Time
+  deleted_at: Time
+}
+
+input NewProduk {
+  nama: String!
+  deskripsi: String!
+  harga: Int!
+}
+
+input UpdateProduk {
+  id: Int!
+  nama: String!
+  deskripsi: String!
+  harga: Int!
+}
+
+type ProdukQuery {
+  produk(id: Int!): Produk! @goField(forceResolver: true)
+  produks: [Produk!] @goField(forceResolver: true)
+}
+
+type ProdukMutation {
+  create(input: NewProduk!): Produk! @goField(forceResolver: true) @isLogin
+  update(input: UpdateProduk!): Produk! @goField(forceResolver: true) @isLogin
+  delete(id: Int!): String! @goField(forceResolver: true) @isLogin
+}
