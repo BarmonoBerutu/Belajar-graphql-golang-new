@@ -158,7 +158,7 @@ func (s *Service) UserGetByIDs(ctx context.Context, ids []int) ([]*model.User, e
 		users []*model.User
 	)
 
-	if err := s.DB.Model(&users).Scopes(tools.IsDeletedAtNull).Where("id IN (?)", ids).Find(&users).Error; err != nil {
+	if err := s.DB.Model(&users).Scopes(tools.IsDeletedAtNull).Where("id IN ?", ids).Find(&users).Error; err != nil {
 		return nil, err
 	}
 

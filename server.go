@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 	"myapp/config"
+	"myapp/dataloader"
 	"myapp/directives"
 	"myapp/graph"
 	"myapp/middleware"
@@ -38,6 +39,7 @@ func main() {
 	router := chi.NewRouter()
 	router.Use(
 		middleware.AuthMiddleware,
+		dataloader.Middleware,
 	)
 
 	c := graph.Config{Resolvers: &graph.Resolver{}}

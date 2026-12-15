@@ -22,7 +22,8 @@ const (
 )
 
 type Loaders struct {
-	UserPublicByID UserPublicByIDLoader
+	UserPublicByID    UserPublicByIDLoader
+	CommentByProdukID CommentByProdukIDLoader
 }
 
 func wrapFetch[K any, V any](fetch func(keys []K) ([]*V, []error)) func(keys []K) ([]*V, []error) {
@@ -45,25 +46,25 @@ func wrapFetch[K any, V any](fetch func(keys []K) ([]*V, []error)) func(keys []K
 	}
 }
 
-// func wrapFetchMany[K any, V any](fetch func(keys []K) ([][]*V, []error)) func(keys []K) ([][]*V, []error) {
-// 	return func(keys []K) (results [][]*V, errs []error) {
-// 		defer func() {
-// 			if r := recover(); r != nil {
-// 				log.Printf("dataloader panic error: %+v\n", r)
-// 				debug.PrintStack()
+func wrapFetchMany[K any, V any](fetch func(keys []K) ([][]*V, []error)) func(keys []K) ([][]*V, []error) {
+	return func(keys []K) (results [][]*V, errs []error) {
+		defer func() {
+			if r := recover(); r != nil {
+				log.Printf("dataloader panic error: %+v\n", r)
+				debug.PrintStack()
 
-// 				errs = make([]error, len(keys))
-// 				for i := range keys {
-// 					errs[i] = fmt.Errorf("internal server error")
-// 				}
+				errs = make([]error, len(keys))
+				for i := range keys {
+					errs[i] = fmt.Errorf("internal server error")
+				}
 
-// 				results = nil
-// 			}
-// 		}()
+				results = nil
+			}
+		}()
 
-// 		return fetch(keys)
-// 	}
-// }
+		return fetch(keys)
+	}
+}
 
 func Middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -77,7 +78,7 @@ func Middleware(next http.Handler) http.Handler {
 					)
 					s := service.GetService()
 
-					mapUsers, err := s.UserGetByIDsMapped(context.Background(), ids)
+					mapUsers, err := s.UserGetByIDsMapped(r.Context(), ids)
 					if err != nil {
 						err = tools.ToGqlError(err)
 						errs := make([]error, len(ids))
@@ -96,6 +97,36 @@ func Middleware(next http.Handler) http.Handler {
 							items[i] = nil
 						}
 					}
+					return items, nil
+				}),
+			},
+			CommentByProdukID: CommentByProdukIDLoader{
+				maxBatch: maxBatch,
+				wait:     wait,
+				fetch: wrapFetchMany(func(ids []int) ([][]*model.Comment, []error) {
+					var (
+						items = make([][]*model.Comment, len(ids))
+					)
+
+					s := service.GetService()
+					mapComments, err := s.CommentGetByProdukIDsMapped(r.Context(), ids)
+					if err != nil {
+						err = tools.ToGqlError(err)
+						errs := make([]error, len(ids))
+						for i := range ids {
+							errs[i] = err
+						}
+						return nil, errs
+					}
+
+					for i, id := range ids {
+						items[i] = mapComments[id]
+
+						if items[i] == nil {
+							items[i] = []*model.Comment{}
+						}
+					}
+
 					return items, nil
 				}),
 			},

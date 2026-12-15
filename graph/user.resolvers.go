@@ -14,7 +14,7 @@ import (
 
 // Register is the resolver for the register field.
 func (r *userMutationResolver) Register(ctx context.Context, obj *model.UserMutation, input model.NewUser) (string, error) {
-	s := service.GetService()
+	s := service.GetTransaction()
 	defer func() {
 		if r := recover(); r != nil {
 			s.Rollback(r)

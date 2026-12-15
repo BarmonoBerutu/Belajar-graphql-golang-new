@@ -6,6 +6,23 @@ import (
 	"time"
 )
 
+type Comment struct {
+	ID        int         `json:"id"`
+	UserID    int         `json:"user_id"`
+	Content   string      `json:"content"`
+	ProdukID  int         `json:"produk_id"`
+	CreatedAt time.Time   `json:"created_at"`
+	UpdatedAt *time.Time  `json:"updated_at,omitempty"`
+	DeletedAt *time.Time  `json:"deleted_at,omitempty"`
+	User      *UserPublic `json:"user"`
+}
+
+type CommentMutation struct {
+	Create *Comment `json:"create"`
+	Update *Comment `json:"update"`
+	Delete string   `json:"delete"`
+}
+
 type LoginResponse struct {
 	Token string `json:"token"`
 }
@@ -16,6 +33,11 @@ type LoginUser struct {
 }
 
 type Mutation struct {
+}
+
+type NewComment struct {
+	ProdukID int    `json:"produk_id"`
+	Content  string `json:"content"`
 }
 
 type NewProduk struct {
@@ -40,6 +62,7 @@ type Produk struct {
 	UpdatedAt *time.Time  `json:"updated_at,omitempty"`
 	DeletedAt *time.Time  `json:"deleted_at,omitempty"`
 	User      *UserPublic `json:"user"`
+	Comments  []*Comment  `json:"comments"`
 }
 
 type ProdukMutation struct {
@@ -54,6 +77,11 @@ type ProdukQuery struct {
 }
 
 type Query struct {
+}
+
+type UpdateComment struct {
+	ID      int    `json:"id"`
+	Content string `json:"content"`
 }
 
 type UpdateProduk struct {

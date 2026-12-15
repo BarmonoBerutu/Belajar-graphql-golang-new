@@ -20,6 +20,11 @@ func (r *mutationResolver) User(ctx context.Context) (*model.UserMutation, error
 	return &model.UserMutation{}, nil
 }
 
+// Comment is the resolver for the comment field.
+func (r *mutationResolver) Comment(ctx context.Context) (*model.CommentMutation, error) {
+	return &model.CommentMutation{}, nil
+}
+
 // Produk is the resolver for the produk field.
 func (r *queryResolver) Produk(ctx context.Context) (*model.ProdukQuery, error) {
 	return &model.ProdukQuery{}, nil

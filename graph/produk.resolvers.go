@@ -20,9 +20,14 @@ func (r *produkResolver) User(ctx context.Context, obj *model.Produk) (*model.Us
 	return dataloader.For(ctx).UserPublicByID.Load(obj.UserID)
 }
 
+// Comments is the resolver for the comments field.
+func (r *produkResolver) Comments(ctx context.Context, obj *model.Produk) ([]*model.Comment, error) {
+	return dataloader.For(ctx).CommentByProdukID.Load(obj.ID)
+}
+
 // Create is the resolver for the create field.
 func (r *produkMutationResolver) Create(ctx context.Context, obj *model.ProdukMutation, input model.NewProduk) (*model.Produk, error) {
-	s := service.GetService()
+	s := service.GetTransaction()
 	defer func() {
 		if r := recover(); r != nil {
 			s.Rollback(r)
@@ -40,7 +45,7 @@ func (r *produkMutationResolver) Create(ctx context.Context, obj *model.ProdukMu
 
 // Update is the resolver for the update field.
 func (r *produkMutationResolver) Update(ctx context.Context, obj *model.ProdukMutation, input model.UpdateProduk) (*model.Produk, error) {
-	s := service.GetService()
+	s := service.GetTransaction()
 	defer func() {
 		if r := recover(); r != nil {
 			s.Rollback(r)
@@ -58,7 +63,7 @@ func (r *produkMutationResolver) Update(ctx context.Context, obj *model.ProdukMu
 
 // Delete is the resolver for the delete field.
 func (r *produkMutationResolver) Delete(ctx context.Context, obj *model.ProdukMutation, id int) (string, error) {
-	s := service.GetService()
+	s := service.GetTransaction()
 	defer func() {
 		if r := recover(); r != nil {
 			s.Rollback(r)

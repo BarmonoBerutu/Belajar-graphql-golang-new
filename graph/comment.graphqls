@@ -1,0 +1,26 @@
+type Comment {
+  id: Int!
+  user_id: Int!
+  content: String!
+  produk_id: Int!
+  created_at: Time!
+  updated_at: Time
+  deleted_at: Time
+  user: UserPublic! @goField(forceResolver: true)
+}
+
+input NewComment {
+  produk_id: Int!
+  content: String!
+}
+
+input UpdateComment {
+  id: Int!
+  content: String!
+}
+
+type CommentMutation {
+  create(input: NewComment!): Comment! @goField(forceResolver: true) @isLogin
+  update(input: UpdateComment!): Comment! @goField(forceResolver: true) @isLogin
+  delete(id: Int!): String! @goField(forceResolver: true) @isLogin
+}

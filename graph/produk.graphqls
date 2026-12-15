@@ -1,6 +1,6 @@
 type Produk {
   id: Int!
-  user_id:Int!
+  user_id: Int!
   nama: String!
   deskripsi: String!
   harga: Int!
@@ -8,6 +8,7 @@ type Produk {
   updated_at: Time
   deleted_at: Time
   user: UserPublic! @goField(forceResolver: true)
+  comments: [Comment!]! @goField(forceResolver: true)
 }
 
 input NewProduk {
